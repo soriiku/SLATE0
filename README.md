@@ -22,6 +22,17 @@ An industrial monochrome, local-first notes application built with Tauri v2, Rus
 
 Prebuilt installers for tagged releases are built automatically via GitHub Actions and published on the [Releases](../../releases) page.
 
+## Installation
+
+Download the installer for your platform from the [Releases](../../releases) page. Because release binaries are currently unsigned/un-notarized, your OS may show a warning on first launch:
+
+- **macOS (Apple Silicon):** Open the `.dmg` and drag **SLATE(0)** into **Applications**. If macOS displays `"SLATE(0)" is damaged and can't be opened`, clear the browser quarantine flag once in **Terminal**:
+  ```bash
+  xattr -dr com.apple.quarantine "/Applications/SLATE(0).app"
+  ```
+- **Windows (x86_64):** Use the `*-setup.exe` installer (recommended) or the `.msi`. If SmartScreen appears, click **More info** → **Run anyway**.
+- **Android (ARM64):** Install the `.apk`, allow installs from your browser/files app if prompted, and choose **Install anyway** if Play Protect warns about an unrecognized developer certificate.
+
 ## Local Development
 
 Prerequisites: Node.js LTS and Rust (`stable`).
