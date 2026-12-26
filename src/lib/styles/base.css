@@ -1,0 +1,543 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 1px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+/* Minimal industrial scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+.font-dot {
+  font-family: var(--font-dot);
+  letter-spacing: 0.04em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Tiny tactical Nothing Red signal dot / square */
+.signal-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-red);
+  flex-shrink: 0;
+}
+
+[data-theme="chassis-3a"] .signal-dot,
+[data-theme="recorder-x"] .signal-dot {
+  border-radius: 1px;
+}
+
+/* Hardware corner fastener ticks (visible only when data-hardware="exposed") */
+.chassis-frame {
+  position: relative;
+}
+
+[data-hardware="exposed"] .chassis-frame::before,
+[data-hardware="exposed"] .chassis-frame::after {
+  content: "+";
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--fg-muted);
+  opacity: var(--fastener-opacity);
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-hardware="exposed"] .chassis-frame::before {
+  top: 7px;
+  right: 9px;
+}
+
+[data-hardware="exposed"] .chassis-frame::after {
+  bottom: 7px;
+  left: 9px;
+}
+
+/* Nothing Phone (3a) Pro machined circular screw heads when exposed */
+[data-theme="chassis-3a"][data-hardware="exposed"] .chassis-frame::before,
+[data-theme="chassis-3a"][data-hardware="exposed"] .chassis-frame::after {
+  content: "⊕";
+  font-size: 10px;
+  opacity: 0.45;
+}
+
+/* Tactile Nothing OS Hardware Toggle Switch */
+.n-switch {
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-canvas);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.n-switch.on {
+  border-style: solid;
+  border-color: var(--invert-bg);
+  background: var(--invert-bg);
+  justify-content: flex-end;
+}
+
+.n-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--fg-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.n-switch.on .n-switch-thumb {
+  background: var(--invert-fg);
+}
+
+.n-switch.on .n-switch-thumb::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--accent-red);
+}
+
+[data-theme="recorder-x"] .n-switch,
+[data-theme="recorder-x"] .n-switch-thumb {
+  border-radius: 3px;
+}
+
+[data-theme="chassis-3a"] .n-switch.on .n-switch-thumb::after,
+[data-theme="recorder-x"] .n-switch.on .n-switch-thumb::after {
+  border-radius: 1px;
+}
+
+/* Rendered Rich / Markdown / LaTeX typography styles */
+.prose-slate {
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  word-wrap: break-word;
+}
+
+.prose-slate h1 {
+  font-size: 1.65em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 1.2em 0 0.45em;
+  line-height: 1.25;
+}
+
+.prose-slate h2 {
+  font-size: 1.28em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 1.1em 0 0.4em;
+  line-height: 1.3;
+}
+
+.prose-slate h3 {
+  font-size: 1.08em;
+  font-weight: 600;
+  margin: 0.95em 0 0.35em;
+  line-height: 1.35;
+}
+
+.prose-slate p {
+  margin: 0.45em 0;
+}
+
+.prose-slate a {
+  color: var(--fg-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+}
+
+.prose-slate blockquote {
+  margin: 0.8em 0;
+  padding: 0.45em 0.95em;
+  border-left: 2px solid var(--border-strong);
+  background: var(--bg-surface-1);
+  color: var(--fg-secondary);
+}
+
+.prose-slate code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xs);
+  padding: 0.1em 0.35em;
+}
+
+.prose-slate pre {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 0.9em 0;
+  line-height: 1.5;
+}
+
+.prose-slate pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 1em;
+}
+
+.prose-slate hr {
+  border: none;
+  border-top: 1px dashed var(--border-strong);
+  margin: 1.4em 0;
+}
+
+.prose-slate table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+  font-size: 0.92em;
+}
+
+.prose-slate th,
+.prose-slate td {
+  border: 1px solid var(--border-hairline);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose-slate th {
+  background: var(--bg-surface-1);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
+}
+
+.prose-slate mark {
+  color: var(--fg-primary);
+  border-radius: 3px;
+  padding: 0.05em 0.25em;
+  background: var(--hl-graphite);
+}
+
+.prose-slate mark[data-color="red"] { background: var(--hl-red); }
+.prose-slate mark[data-color="amber"] { background: var(--hl-amber); }
+.prose-slate mark[data-color="mint"] { background: var(--hl-mint); }
+.prose-slate mark[data-color="cyan"] { background: var(--hl-cyan); }
+.prose-slate mark[data-color="graphite"] { background: var(--hl-graphite); }
+
+/* Task lists (Apple Notes inverted monochrome checkboxes) */
+.prose-slate ul[data-type="taskList"],
+.prose-slate ul.contains-task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.6em 0;
+}
+
+.prose-slate ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0.35em 0;
+}
+
+.prose-slate ul[data-type="taskList"] li > label {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 3px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.prose-slate ul[data-type="taskList"] li > label input[type="checkbox"],
+.prose-slate input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  vertical-align: middle;
+}
+
+.prose-slate ul[data-type="taskList"] li > label input[type="checkbox"]:checked,
+.prose-slate input[type="checkbox"]:checked {
+  background: var(--invert-bg);
+  border-color: var(--invert-bg);
+}
+
+.prose-slate ul[data-type="taskList"] li > label input[type="checkbox"]:checked::after,
+.prose-slate input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--invert-fg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+
+.prose-slate ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+/* Collapsible heading styling inside TipTap */
+.prose-slate .collapsible-hidden {
+  display: none !important;
+}
+
+.prose-slate .slate-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prose-slate .slate-heading-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: -22px;
+  border-radius: 4px;
+  color: var(--fg-muted);
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.prose-slate .slate-heading-toggle:hover {
+  background: var(--bg-surface-2);
+  color: var(--fg-primary);
+}
+
+/* LaTeX preview blocks */
+.latex-doc-header {
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.latex-doc-title {
+  font-size: 1.7em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+
+.latex-doc-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
+.latex-eq-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin: 1em 0;
+  padding: 10px 12px;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+
+.latex-eq-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.latex-env-box {
+  margin: 1em 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--invert-bg);
+  background: var(--bg-surface-1);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.latex-env-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
+  margin-bottom: 4px;
+}
+
+.latex-error {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-red);
+  background: var(--accent-red-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Obsidian YAML Frontmatter & Callout Blocks */
+.yaml-card {
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-1);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.yaml-row {
+  display: flex;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.yaml-key {
+  color: var(--fg-muted);
+  min-width: 82px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.yaml-val {
+  color: var(--fg-primary);
+}
+
+.callout-box {
+  margin: 0.9em 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--invert-bg);
+  background: var(--bg-surface-1);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.callout-box.callout-alert {
+  border-left-color: var(--accent-red);
+  background: var(--accent-red-soft);
+}
+
+.callout-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--fg-secondary);
+  margin-bottom: 4px;
+}
+
+.callout-box.callout-alert .callout-title {
+  color: var(--accent-red);
+}
+
+.callout-body p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

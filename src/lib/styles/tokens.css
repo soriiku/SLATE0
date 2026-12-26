@@ -1,0 +1,319 @@
+/*
+ * SLATE(0) Design System Tokens
+ * 4 Built-in Nothing Hardware & Software Themes x 2 Modes (Dark & Light)
+ * Pure CSS custom properties — zero GPU-heavy blur, 0.0% idle CPU.
+ */
+
+:root {
+  --font-dot: "Doto Variable", "Doto", monospace;
+  --font-sans: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Functional invariant signal — NEVER used as generic theme fill */
+  --accent-red: #d71921;
+  --accent-red-soft: rgba(215, 25, 33, 0.14);
+
+  /* Radii & geometry defaults */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Structural bevel / hardware lines */
+  --bevel-highlight: transparent;
+  --chassis-bay: var(--bg-canvas);
+  --topbar-bg: var(--bg-surface-1);
+  --pane-gap: 0px;
+  --shell-pad: 0px;
+  --pane-radius: 0px;
+  --trace-opacity: 0;
+  --fastener-opacity: 0;
+  --paper-dot-color: rgba(255, 255, 255, 0.11);
+  --paper-line-color: rgba(255, 255, 255, 0.08);
+  --section-rule: 1px solid var(--border-hairline);
+}
+
+/* Exposed Hardware Details toggle */
+[data-hardware="exposed"] {
+  --trace-opacity: 0.11;
+  --fastener-opacity: 0.42;
+}
+
+[data-hardware="minimal"] {
+  --trace-opacity: 0;
+  --fastener-opacity: 0;
+}
+
+/* ============================================================================
+ * 1. OLED PURE (Nothing OS 3.0 / 4.0 Software Core)
+ * ========================================================================= */
+[data-theme="oled-pure"][data-mode="dark"] {
+  --bg-canvas: #000000;
+  --bg-surface-1: #09090a;
+  --bg-surface-2: #151517;
+  --bg-surface-3: #222225;
+  --topbar-bg: #000000;
+  --chassis-bay: #000000;
+  --fg-primary: #ffffff;
+  --fg-secondary: #a1a1a6;
+  --fg-muted: #6e6e73;
+  --border-hairline: #232326;
+  --border-strong: #4a4a50;
+  --invert-bg: #ffffff;
+  --invert-fg: #000000;
+  --paper-dot-color: rgba(255, 255, 255, 0.13);
+  --paper-line-color: rgba(255, 255, 255, 0.09);
+  --bevel-highlight: rgba(255, 255, 255, 0.05);
+  --section-rule: 1px dotted #2f2f34;
+  --hl-red: rgba(215, 25, 33, 0.28);
+  --hl-amber: rgba(217, 155, 38, 0.28);
+  --hl-mint: rgba(45, 168, 110, 0.26);
+  --hl-cyan: rgba(56, 152, 189, 0.26);
+  --hl-graphite: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="oled-pure"][data-mode="light"] {
+  --bg-canvas: #ffffff;
+  --bg-surface-1: #f4f4f4;
+  --bg-surface-2: #e9e9eb;
+  --bg-surface-3: #dcdce0;
+  --topbar-bg: #ffffff;
+  --chassis-bay: #ffffff;
+  --fg-primary: #0b0b0c;
+  --fg-secondary: #525257;
+  --fg-muted: #86868b;
+  --border-hairline: #dedede;
+  --border-strong: #1c1c1e;
+  --invert-bg: #0b0b0c;
+  --invert-fg: #ffffff;
+  --paper-dot-color: rgba(11, 11, 12, 0.14);
+  --paper-line-color: rgba(11, 11, 12, 0.08);
+  --bevel-highlight: rgba(255, 255, 255, 0.65);
+  --section-rule: 1px dotted #c9c9ce;
+  --hl-red: rgba(215, 25, 33, 0.16);
+  --hl-amber: rgba(217, 155, 38, 0.22);
+  --hl-mint: rgba(45, 168, 110, 0.18);
+  --hl-cyan: rgba(56, 152, 189, 0.18);
+  --hl-graphite: rgba(11, 11, 12, 0.11);
+}
+
+/* ============================================================================
+ * 2. CHASSIS (3a) PRO (Nothing Phone (3a) Pro Transparent Backglass Hardware)
+ * Distinct inset floating machined glass plates inside a dark/titanium bay
+ * ========================================================================= */
+[data-theme="chassis-3a"][data-mode="dark"] {
+  --chassis-bay: #040507;
+  --topbar-bg: #040507;
+  --bg-canvas: #0f1115;
+  --bg-surface-1: #14171c;
+  --bg-surface-2: #1d2128;
+  --bg-surface-3: #272d36;
+  --fg-primary: #f2f4f7;
+  --fg-secondary: #9ba3ae;
+  --fg-muted: #666e7a;
+  --border-hairline: #272c35;
+  --border-strong: #566070;
+  --invert-bg: #f2f4f7;
+  --invert-fg: #0e1013;
+  --paper-dot-color: rgba(208, 217, 230, 0.14);
+  --paper-line-color: rgba(208, 217, 230, 0.09);
+  --bevel-highlight: rgba(255, 255, 255, 0.09);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --pane-gap: 8px;
+  --shell-pad: 8px;
+  --pane-radius: 14px;
+  --section-rule: 1px solid #232830;
+  --hl-red: rgba(215, 25, 33, 0.28);
+  --hl-amber: rgba(217, 155, 38, 0.26);
+  --hl-mint: rgba(58, 166, 122, 0.25);
+  --hl-cyan: rgba(74, 150, 186, 0.25);
+  --hl-graphite: rgba(242, 244, 247, 0.16);
+}
+
+[data-theme="chassis-3a"][data-mode="light"] {
+  --chassis-bay: #d6dbe2;
+  --topbar-bg: #d6dbe2;
+  --bg-canvas: #f8f9fb;
+  --bg-surface-1: #eef0f4;
+  --bg-surface-2: #e1e5eb;
+  --bg-surface-3: #d2d7e0;
+  --fg-primary: #111317;
+  --fg-secondary: #4c5360;
+  --fg-muted: #767f8c;
+  --border-hairline: #c4cad4;
+  --border-strong: #2b313a;
+  --invert-bg: #111317;
+  --invert-fg: #f8f9fb;
+  --paper-dot-color: rgba(17, 19, 23, 0.14);
+  --paper-line-color: rgba(17, 19, 23, 0.08);
+  --bevel-highlight: rgba(255, 255, 255, 0.85);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --pane-gap: 8px;
+  --shell-pad: 8px;
+  --pane-radius: 14px;
+  --section-rule: 1px solid #c9cfd8;
+  --hl-red: rgba(215, 25, 33, 0.16);
+  --hl-amber: rgba(217, 155, 38, 0.22);
+  --hl-mint: rgba(58, 166, 122, 0.18);
+  --hl-cyan: rgba(74, 150, 186, 0.18);
+  --hl-graphite: rgba(17, 19, 23, 0.11);
+}
+
+/* ============================================================================
+ * 3. RECORDER // X (Nothing Recorder, Nothing X & Weather Instrument Panel)
+ * Sharp rectilinear machined hardware aesthetics & ruler markings
+ * ========================================================================= */
+[data-theme="recorder-x"][data-mode="dark"] {
+  --chassis-bay: #050506;
+  --topbar-bg: #0c0c0e;
+  --bg-canvas: #060607;
+  --bg-surface-1: #0e0e10;
+  --bg-surface-2: #18181c;
+  --bg-surface-3: #24242a;
+  --fg-primary: #fcfcfc;
+  --fg-secondary: #a8a8b2;
+  --fg-muted: #6c6c75;
+  --border-hairline: #34343a;
+  --border-strong: #73737d;
+  --invert-bg: #fcfcfc;
+  --invert-fg: #060607;
+  --paper-dot-color: rgba(255, 255, 255, 0.16);
+  --paper-line-color: rgba(255, 255, 255, 0.10);
+  --bevel-highlight: rgba(255, 255, 255, 0.06);
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --pane-gap: 4px;
+  --shell-pad: 4px;
+  --pane-radius: 3px;
+  --section-rule: 1px solid #2e2e34;
+  --hl-red: rgba(215, 25, 33, 0.30);
+  --hl-amber: rgba(217, 155, 38, 0.28);
+  --hl-mint: rgba(45, 168, 110, 0.26);
+  --hl-cyan: rgba(56, 152, 189, 0.26);
+  --hl-graphite: rgba(255, 255, 255, 0.20);
+}
+
+[data-theme="recorder-x"][data-mode="light"] {
+  --chassis-bay: #dfdfd9;
+  --topbar-bg: #ecece7;
+  --bg-canvas: #fdfdfc;
+  --bg-surface-1: #f0f0ec;
+  --bg-surface-2: #e3e3de;
+  --bg-surface-3: #d4d4ce;
+  --fg-primary: #09090a;
+  --fg-secondary: #4a4a4e;
+  --fg-muted: #78787d;
+  --border-hairline: #c2c2bc;
+  --border-strong: #09090a;
+  --invert-bg: #09090a;
+  --invert-fg: #fdfdfc;
+  --paper-dot-color: rgba(9, 9, 10, 0.16);
+  --paper-line-color: rgba(9, 9, 10, 0.09);
+  --bevel-highlight: rgba(255, 255, 255, 0.5);
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --pane-gap: 4px;
+  --shell-pad: 4px;
+  --pane-radius: 3px;
+  --section-rule: 1px solid #c2c2bc;
+  --hl-red: rgba(215, 25, 33, 0.16);
+  --hl-amber: rgba(217, 155, 38, 0.22);
+  --hl-mint: rgba(45, 168, 110, 0.18);
+  --hl-cyan: rgba(56, 152, 189, 0.18);
+  --hl-graphite: rgba(9, 9, 10, 0.12);
+}
+
+/* ============================================================================
+ * 4. E-INK PAPER (Calm Matte Low-Glare Reading & Study Mode)
+ * ========================================================================= */
+[data-theme="eink-paper"][data-mode="dark"] {
+  --bg-canvas: #151513;
+  --bg-surface-1: #1c1c19;
+  --bg-surface-2: #252521;
+  --bg-surface-3: #30302b;
+  --topbar-bg: #181816;
+  --chassis-bay: #151513;
+  --fg-primary: #eceae2;
+  --fg-secondary: #a8a69d;
+  --fg-muted: #75736b;
+  --border-hairline: #32322d;
+  --border-strong: #626058;
+  --invert-bg: #eceae2;
+  --invert-fg: #151513;
+  --paper-dot-color: rgba(236, 234, 226, 0.12);
+  --paper-line-color: rgba(236, 234, 226, 0.08);
+  --bevel-highlight: rgba(236, 234, 226, 0.04);
+  --section-rule: 1px dashed #363630;
+  --hl-red: rgba(215, 25, 33, 0.26);
+  --hl-amber: rgba(204, 152, 58, 0.25);
+  --hl-mint: rgba(74, 148, 108, 0.25);
+  --hl-cyan: rgba(76, 138, 162, 0.25);
+  --hl-graphite: rgba(236, 234, 226, 0.16);
+}
+
+[data-theme="eink-paper"][data-mode="light"] {
+  --bg-canvas: #f5f3eb;
+  --bg-surface-1: #ebe8de;
+  --bg-surface-2: #e0dcd0;
+  --bg-surface-3: #d4cfc2;
+  --topbar-bg: #efece3;
+  --chassis-bay: #f5f3eb;
+  --fg-primary: #141413;
+  --fg-secondary: #4e4d47;
+  --fg-muted: #828078;
+  --border-hairline: #d1cec3;
+  --border-strong: #2c2b27;
+  --invert-bg: #141413;
+  --invert-fg: #f5f3eb;
+  --paper-dot-color: rgba(20, 20, 19, 0.14);
+  --paper-line-color: rgba(20, 20, 19, 0.08);
+  --bevel-highlight: rgba(255, 255, 255, 0.55);
+  --section-rule: 1px dashed #c8c4b8;
+  --hl-red: rgba(215, 25, 33, 0.14);
+  --hl-amber: rgba(204, 152, 58, 0.20);
+  --hl-mint: rgba(74, 148, 108, 0.18);
+  --hl-cyan: rgba(76, 138, 162, 0.18);
+  --hl-graphite: rgba(20, 20, 19, 0.10);
+}
+
+/* Strict Monochrome Highlights Override */
+[data-mono-highlights="true"] {
+  --hl-red: var(--hl-graphite);
+  --hl-amber: var(--hl-graphite);
+  --hl-mint: var(--hl-graphite);
+  --hl-cyan: var(--hl-graphite);
+}
+
+/* ============================================================================
+ * Per-Note Paper Canvas Backgrounds (Pure CSS — crisp at any DPI)
+ * ========================================================================= */
+.paper-blank {
+  background-color: var(--bg-canvas);
+}
+
+.paper-dot {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--paper-dot-color) 1.05px, transparent 1.05px);
+  background-size: 20px 20px;
+}
+
+.paper-grid {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, var(--paper-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-line-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.paper-lined {
+  background-color: var(--bg-canvas);
+  background-image: linear-gradient(to bottom, transparent 27px, var(--paper-line-color) 28px);
+  background-size: 100% 28px;
+}

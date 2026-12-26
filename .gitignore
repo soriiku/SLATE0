@@ -1,0 +1,28 @@
+# Environment and secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Local databases & runtime files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-*
+*.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

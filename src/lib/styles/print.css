@@ -1,0 +1,32 @@
+@media print {
+  body,
+  html,
+  #app,
+  .app-shell,
+  .editor-pane,
+  .rich-scroll,
+  .preview-pane {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0b0b0c !important;
+  }
+
+  .sidebar,
+  .note-list-pane,
+  .inspector,
+  .pill-toolbar-anchor,
+  .mode-subbar,
+  .header-bar,
+  .mobile-pill-wrap,
+  .toast,
+  .attachments-bar button {
+    display: none !important;
+  }
+
+  .paper-dot,
+  .paper-grid,
+  .paper-lined {
+    background-image: none !important;
+  }
+}
