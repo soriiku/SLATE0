@@ -374,6 +374,48 @@ a:focus-visible {
   text-decoration: line-through;
 }
 
+/* Markdown preview GFM task-list checkboxes */
+.prose-slate li.md-task-item {
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-left: -1.4em;
+}
+
+.prose-slate .md-cb {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 3px;
+  background: transparent;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.prose-slate .md-cb.md-cb-checked {
+  background: var(--invert-bg);
+  border-color: var(--invert-bg);
+}
+
+.prose-slate .md-cb.md-cb-checked::after {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 0.5px;
+  width: 3.5px;
+  height: 7px;
+  border: solid var(--invert-fg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+
+.prose-slate .katex {
+  font-size: 1.04em;
+}
+
 /* Collapsible heading styling inside TipTap */
 .prose-slate .collapsible-hidden {
   display: none !important;

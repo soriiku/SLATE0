@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, untrack } from 'svelte';
   import { Editor } from '@tiptap/core';
   import StarterKit from '@tiptap/starter-kit';
   import Underline from '@tiptap/extension-underline';
@@ -40,10 +41,10 @@
   let { noteId, initialContent, autoSortChecklists, readonly = false, onChange }: Props = $props();
 
   let editorEl = $state<HTMLDivElement | null>(null);
-  let editor = $state<Editor | null>(null);
+  let editor = $state.raw<Editor | null>(null);
+  let toolbarTick = $state(0);
   let highlightOpen = $state(false);
   let taskStats = $state<{ done: number; total: number }>({ done: 0, total: 0 });
-  let mountedNoteId = '';
 
   const HIGHLIGHTS = [
     { id: 'red', label: 'Red', color: 'var(--hl-red)' },
@@ -123,26 +124,16 @@
     }
 
     if (changed) {
+      tr = tr.setMeta('slateSorted', true);
       ed.view.dispatch(tr);
     }
   }
 
-  $effect(() => {
+  onMount(() => {
+    void noteId;
     const el = editorEl;
-    const currentId = noteId;
     if (!el) return;
 
-    if (editor && mountedNoteId === currentId) {
-      editor.setEditable(!readonly);
-      return;
-    }
-
-    if (editor) {
-      editor.destroy();
-      editor = null;
-    }
-
-    mountedNoteId = currentId;
     const instance = new Editor({
       element: el,
       editable: !readonly,
@@ -173,7 +164,11 @@
           spellcheck: 'true',
         },
       },
+      onSelectionUpdate: () => {
+        toolbarTick++;
+      },
       onUpdate: ({ editor: ed, transaction }) => {
+        toolbarTick++;
         updateTaskStats(ed);
         if (transaction.docChanged) {
           onChange(JSON.stringify(ed.getJSON()));
@@ -193,9 +188,21 @@
     return () => {
       instance.destroy();
       editor = null;
-      mountedNoteId = '';
     };
   });
+
+  $effect(() => {
+    const editable = !readonly;
+    const ed = untrack(() => editor);
+    if (ed && !ed.isDestroyed && ed.isEditable !== editable) {
+      ed.setEditable(editable);
+    }
+  });
+
+  function isFormatActive(name: string, attrs?: Record<string, unknown>): boolean {
+    void toolbarTick;
+    return editor?.isActive(name, attrs) ?? false;
+  }
 
   function applyHighlight(color: string) {
     if (!editor) return;
@@ -227,33 +234,31 @@
 
   {#if !readonly}
     <div class="pill-toolbar-anchor">
-      <div class="pill-toolbar" role="toolbar" aria-label="Formatting toolbar">
-        <button type="button" class={['tb-btn', editor?.isActive('heading', { level: 1 }) && 'active']} onclick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()} title="Heading 1"><Heading1 size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('heading', { level: 2 }) && 'active']} onclick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2"><Heading2 size={15} /></button>
-        <span class="tb-sep"></span>
-        <button type="button" class={['tb-btn', editor?.isActive('bold') && 'active']} onclick={() => editor?.chain().focus().toggleBold().run()} title="Bold"><Bold size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('italic') && 'active']} onclick={() => editor?.chain().focus().toggleItalic().run()} title="Italic"><Italic size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('underline') && 'active']} onclick={() => editor?.chain().focus().toggleUnderline().run()} title="Underline"><UnderlineIcon size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('strike') && 'active']} onclick={() => editor?.chain().focus().toggleStrike().run()} title="Strikethrough"><Strikethrough size={15} /></button>
-        <div class="hl-wrap">
-          <button type="button" class={['tb-btn', editor?.isActive('highlight') && 'active']} onclick={() => (highlightOpen = !highlightOpen)} title="Highlight"><Highlighter size={15} /></button>
-          {#if highlightOpen}
-            <div class="hl-popover">
-              {#each HIGHLIGHTS as h}
-                <button type="button" class="hl-swatch" style={`background: ${h.color}`} title={h.label} onclick={() => applyHighlight(h.id)}></button>
-              {/each}
-              <button type="button" class="hl-clear font-mono" onclick={() => { editor?.chain().focus().unsetHighlight().run(); highlightOpen = false; }}>CLR</button>
-            </div>
-          {/if}
+      {#if highlightOpen}
+        <div class="hl-popover" role="group" aria-label="Highlight color">
+          {#each HIGHLIGHTS as h}
+            <button type="button" class="hl-swatch" style={`background: ${h.color}`} title={h.label} aria-label={`Highlight ${h.label}`} onclick={() => applyHighlight(h.id)}></button>
+          {/each}
+          <button type="button" class="hl-clear font-mono" onclick={() => { editor?.chain().focus().unsetHighlight().run(); highlightOpen = false; }}>CLR</button>
         </div>
+      {/if}
+      <div class="pill-toolbar" role="toolbar" aria-label="Formatting toolbar">
+        <button type="button" class={['tb-btn', isFormatActive('heading', { level: 1 }) && 'active']} onclick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()} title="Heading 1"><Heading1 size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('heading', { level: 2 }) && 'active']} onclick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2"><Heading2 size={15} /></button>
         <span class="tb-sep"></span>
-        <button type="button" class={['tb-btn', editor?.isActive('taskList') && 'active']} onclick={() => editor?.chain().focus().toggleTaskList().run()} title="Checklist"><CheckSquare size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('bulletList') && 'active']} onclick={() => editor?.chain().focus().toggleBulletList().run()} title="Bullet list"><List size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('orderedList') && 'active']} onclick={() => editor?.chain().focus().toggleOrderedList().run()} title="Numbered list"><ListOrdered size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('bold') && 'active']} onclick={() => editor?.chain().focus().toggleBold().run()} title="Bold"><Bold size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('italic') && 'active']} onclick={() => editor?.chain().focus().toggleItalic().run()} title="Italic"><Italic size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('underline') && 'active']} onclick={() => editor?.chain().focus().toggleUnderline().run()} title="Underline"><UnderlineIcon size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('strike') && 'active']} onclick={() => editor?.chain().focus().toggleStrike().run()} title="Strikethrough"><Strikethrough size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('highlight') && 'active']} onclick={() => (highlightOpen = !highlightOpen)} title="Highlight"><Highlighter size={15} /></button>
+        <span class="tb-sep"></span>
+        <button type="button" class={['tb-btn', isFormatActive('taskList') && 'active']} onclick={() => editor?.chain().focus().toggleTaskList().run()} title="Checklist"><CheckSquare size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('bulletList') && 'active']} onclick={() => editor?.chain().focus().toggleBulletList().run()} title="Bullet list"><List size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('orderedList') && 'active']} onclick={() => editor?.chain().focus().toggleOrderedList().run()} title="Numbered list"><ListOrdered size={15} /></button>
         <span class="tb-sep"></span>
         <button type="button" class="tb-btn" onclick={insertTable} title="Insert table"><TableIcon size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('blockquote') && 'active']} onclick={() => editor?.chain().focus().toggleBlockquote().run()} title="Quote"><Quote size={15} /></button>
-        <button type="button" class={['tb-btn', editor?.isActive('codeBlock') && 'active']} onclick={() => editor?.chain().focus().toggleCodeBlock().run()} title="Code block"><Code size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('blockquote') && 'active']} onclick={() => editor?.chain().focus().toggleBlockquote().run()} title="Quote"><Quote size={15} /></button>
+        <button type="button" class={['tb-btn', isFormatActive('codeBlock') && 'active']} onclick={() => editor?.chain().focus().toggleCodeBlock().run()} title="Code block"><Code size={15} /></button>
         <button type="button" class="tb-btn" onclick={() => editor?.chain().focus().setHorizontalRule().run()} title="Divider"><Minus size={15} /></button>
       </div>
     </div>
@@ -384,23 +389,21 @@
     flex-shrink: 0;
   }
 
-  .hl-wrap {
-    position: relative;
-  }
-
   .hl-popover {
+    pointer-events: auto;
     position: absolute;
-    bottom: 38px;
+    bottom: 46px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 8px;
+    padding: 6px 10px;
     border-radius: var(--radius-pill);
     background: var(--bg-surface-2);
     border: 1px solid var(--border-strong);
-    z-index: 20;
+    box-shadow: inset 0 1px 0 var(--bevel-highlight);
+    z-index: 25;
   }
 
   .hl-swatch {

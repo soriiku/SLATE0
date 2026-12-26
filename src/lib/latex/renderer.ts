@@ -38,6 +38,7 @@ function renderKatexSafe(tex: string, displayMode: boolean): string {
   try {
     return katex.renderToString(tex.trim(), {
       displayMode,
+      output: 'html',
       throwOnError: false,
       trust: false,
       strict: 'ignore',
@@ -171,11 +172,17 @@ export function renderLatexSafe(rawSource: string): LatexRenderResult {
   body = applyMacros(body, macros);
 
   const outline: Array<{ level: number; text: string; id: string }> = [];
+  const katexTokens: string[] = [];
+  const stashKatex = (tex: string, displayMode: boolean) => {
+    const token = `@@SLATE_KATEX_${katexTokens.length}@@`;
+    katexTokens.push(renderKatexSafe(tex, displayMode));
+    return token;
+  };
   let htmlParts: string[] = [];
 
   if (title || author || date) {
     htmlParts.push('<div class="latex-doc-header">');
-    if (title) htmlParts.push(`<h1 class="latex-doc-title">${formatInlineLatex(title, labelMap)}</h1>`);
+    if (title) htmlParts.push(`<h1 class="latex-doc-title">${formatInlineLatex(title, labelMap, stashKatex)}</h1>`);
     const meta = [author, date].filter(Boolean).map((x) => escapeHtml(x)).join(' &bull; ');
     if (meta) htmlParts.push(`<div class="latex-doc-meta">${meta}</div>`);
     htmlParts.push('</div>');
@@ -193,7 +200,7 @@ export function renderLatexSafe(rawSource: string): LatexRenderResult {
   const emitParagraphs = (chunk: string) => {
     const paras = chunk.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
     for (const p of paras) {
-      htmlParts.push(`<p>${formatInlineLatex(p, labelMap)}</p>`);
+      htmlParts.push(`<p>${formatInlineLatex(p, labelMap, stashKatex)}</p>`);
     }
   };
 
@@ -237,11 +244,11 @@ export function renderLatexSafe(rawSource: string): LatexRenderResult {
         const id = `sec-${outline.length + 1}`;
         outline.push({ level, text: `${prefix}${headingText}`, id });
         const tag = level === 1 ? 'h2' : level === 2 ? 'h3' : 'h4';
-        htmlParts.push(`<${tag} id="${id}">${escapeHtml(prefix)}${formatInlineLatex(headingText, labelMap)}</${tag}>`);
+        htmlParts.push(`<${tag} id="${id}">${escapeHtml(prefix)}${formatInlineLatex(headingText, labelMap, stashKatex)}</${tag}>`);
       }
     } else if (token.startsWith('$$') || token.startsWith('\\[')) {
       const inner = token.startsWith('$$') ? token.slice(2, -2) : token.slice(2, -2);
-      htmlParts.push(`<div class="latex-eq-row"><div>${renderKatexSafe(inner, true)}</div><span></span></div>`);
+      htmlParts.push(`<div class="latex-eq-row"><div>${stashKatex(inner, true)}</div><span></span></div>`);
     } else {
       const envMatch = token.match(/^\\begin\{([a-z*]+)\}(?:\{([^}]*)\})?([\s\S]*?)\\end\{\1\}$/);
       if (envMatch) {
@@ -257,11 +264,11 @@ export function renderLatexSafe(rawSource: string): LatexRenderResult {
               : cleanTex;
           if (numbered) eqNum++;
           htmlParts.push(
-            `<div class="latex-eq-row"><div>${renderKatexSafe(wrapped, true)}</div><span class="latex-eq-num">${numbered ? `(${eqNum})` : ''}</span></div>`,
+            `<div class="latex-eq-row"><div>${stashKatex(wrapped, true)}</div><span class="latex-eq-num">${numbered ? `(${eqNum})` : ''}</span></div>`,
           );
         } else if (env === 'theorem' || env === 'lemma' || env === 'definition' || env === 'proof') {
           htmlParts.push(
-            `<div class="latex-env-box"><div class="latex-env-label">${escapeHtml(env)}</div><div>${formatInlineLatex(inner, labelMap)}</div></div>`,
+            `<div class="latex-env-box"><div class="latex-env-label">${escapeHtml(env)}</div><div>${formatInlineLatex(inner, labelMap, stashKatex)}</div></div>`,
           );
         } else if (env === 'itemize' || env === 'enumerate') {
           const tag = env === 'itemize' ? 'ul' : 'ol';
@@ -270,7 +277,7 @@ export function renderLatexSafe(rawSource: string): LatexRenderResult {
             .map((x) => x.trim())
             .filter(Boolean);
           htmlParts.push(
-            `<${tag}>${items.map((it) => `<li>${formatInlineLatex(it, labelMap)}</li>`).join('')}</${tag}>`,
+            `<${tag}>${items.map((it) => `<li>${formatInlineLatex(it, labelMap, stashKatex)}</li>`).join('')}</${tag}>`,
           );
         } else if (env === 'tabular') {
           const rows = inner
@@ -282,7 +289,7 @@ export function renderLatexSafe(rawSource: string): LatexRenderResult {
             .map((r, ri) => {
               const cells = r.split('&').map((c) => c.trim());
               const cellTag = ri === 0 ? 'th' : 'td';
-              return `<tr>${cells.map((c) => `<${cellTag}>${formatInlineLatex(c, labelMap)}</${cellTag}>`).join('')}</tr>`;
+              return `<tr>${cells.map((c) => `<${cellTag}>${formatInlineLatex(c, labelMap, stashKatex)}</${cellTag}>`).join('')}</tr>`;
             })
             .join('');
           htmlParts.push(`<table>${tableHtml}</table>`);
@@ -296,21 +303,22 @@ export function renderLatexSafe(rawSource: string): LatexRenderResult {
     emitParagraphs(body.slice(cursor));
   }
 
-  const sanitized = sanitizeHtml(htmlParts.join('\n'));
+  // Strictly sanitize all non-math HTML first, then restore trust:false KaTeX layout HTML
+  const sanitized = sanitizeHtml(htmlParts.join('\n')).replace(
+    /@@SLATE_KATEX_(\d+)@@/g,
+    (_m, idx: string) => katexTokens[Number(idx)] ?? '',
+  );
   return { html: sanitized, outline };
 }
 
-function formatInlineLatex(raw: string, labelMap: Map<string, number>): string {
-  const mathTokens: string[] = [];
-  const stashMath = (tex: string) => {
-    const token = `@@TEXM_${mathTokens.length}@@`;
-    mathTokens.push(renderKatexSafe(tex, false));
-    return token;
-  };
-
+function formatInlineLatex(
+  raw: string,
+  labelMap: Map<string, number>,
+  stashKatex: (tex: string, displayMode: boolean) => string,
+): string {
   // Extract inline math `$...$` and `\(...\)`
-  let s = raw.replace(/\\\(([\s\S]*?)\\\)/g, (_m, tex: string) => stashMath(tex));
-  s = s.replace(/\$([^\n$]+?)\$/g, (_m, tex: string) => stashMath(tex));
+  let s = raw.replace(/\\\(([\s\S]*?)\\\)/g, (_m, tex: string) => stashKatex(tex, false));
+  s = s.replace(/\$([^\n$]+?)\$/g, (_m, tex: string) => stashKatex(tex, false));
 
   // Escape everything else strictly BEFORE applying known safe tags
   s = escapeHtml(s);
@@ -330,9 +338,6 @@ function formatInlineLatex(raw: string, labelMap: Map<string, number>): string {
   });
   s = s.replace(/\\\\/g, '<br />');
   s = s.replace(/\[\[([^\[\]|#]{1,120})\]\]/g, '<span class="wiki-link-chip">[[$1]]</span>');
-
-  // Restore safe KaTeX HTML fragments
-  s = s.replace(/@@TEXM_(\d+)@@/g, (_m, idx: string) => mathTokens[Number(idx)] ?? '');
 
   return s;
 }

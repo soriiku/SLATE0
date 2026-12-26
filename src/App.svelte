@@ -39,6 +39,12 @@
     }
   });
 
+  $effect(() => {
+    if (store.inspectorOpen && store.activeNote) {
+      void store.refreshInspectorAndAttachments(store.activeNote.id);
+    }
+  });
+
   onMount(() => {
     const mq = window.matchMedia('(max-width: 899px)');
     isMobile = mq.matches;
@@ -132,7 +138,7 @@
             <NoteAttachmentsBar />
             <div class="editor-body">
               {#if store.activeNote.doc_type === 'rich'}
-                {#key `${store.activeNote.id}-rich`}
+                {#key `${store.activeNote.id}-rich-${store.editorRevision}`}
                   <RichEditor
                     noteId={store.activeNote.id}
                     initialContent={store.activeNote.content}
@@ -143,7 +149,7 @@
                 {/key}
               {:else if store.activeNote.doc_type === 'markdown'}
                 {#if MarkdownEditorComp}
-                  {#key `${store.activeNote.id}-md`}
+                  {#key `${store.activeNote.id}-md-${store.editorRevision}`}
                     <MarkdownEditorComp
                       noteId={store.activeNote.id}
                       initialContent={store.activeNote.content}
@@ -156,7 +162,7 @@
                 {/if}
               {:else if store.activeNote.doc_type === 'latex'}
                 {#if LatexEditorComp}
-                  {#key `${store.activeNote.id}-tex`}
+                  {#key `${store.activeNote.id}-tex-${store.editorRevision}`}
                     <LatexEditorComp
                       noteId={store.activeNote.id}
                       initialContent={store.activeNote.content}

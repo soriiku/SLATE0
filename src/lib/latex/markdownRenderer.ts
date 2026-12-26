@@ -43,6 +43,7 @@ export function renderMarkdownSafe(raw: string): string {
     try {
       rendered = katex.renderToString(tex.trim(), {
         displayMode,
+        output: 'html',
         throwOnError: false,
         trust: false,
         strict: 'ignore',
@@ -89,8 +90,14 @@ export function renderMarkdownSafe(raw: string): string {
     },
   );
 
-  // Restore KaTeX HTML fragments
-  html = html.replace(/@@SLATE_MATH_(\d+)@@/g, (_m, idx: string) => mathTokens[Number(idx)] ?? '');
+  // Replace GFM task-list <input type="checkbox"> with safe monochrome spans before DOMPurify strips <input>
+  html = html.replace(
+    /<li>\s*<input\s+([^>]*type="checkbox"[^>]*)>\s*/gi,
+    (_m, attrs: string) => {
+      const checked = /\bchecked\b/i.test(attrs);
+      return `<li class="md-task-item"><span class="md-cb${checked ? ' md-cb-checked' : ''}" aria-hidden="true"></span>`;
+    },
+  );
 
   // Convert [[Wiki-Links]] cleanly
   html = html.replace(/\[\[([^\[\]|#]{1,120})(?:\|([^\[\]]+))?\]\]/g, (_m, target: string, label?: string) => {
@@ -98,5 +105,7 @@ export function renderMarkdownSafe(raw: string): string {
     return `<span class="wiki-link-chip">[[${safeLabel}]]</span>`;
   });
 
-  return sanitizeHtml(frontmatterHtml + html);
+  // Strictly sanitize all non-math HTML first, then restore trust:false KaTeX layout HTML
+  const sanitized = sanitizeHtml(frontmatterHtml + html);
+  return sanitized.replace(/@@SLATE_MATH_(\d+)@@/g, (_m, idx: string) => mathTokens[Number(idx)] ?? '');
 }

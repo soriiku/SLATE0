@@ -163,6 +163,16 @@ jobs:
             ## SLATE(0) ${{ github.ref_name }}
 
             Installers included in this release:
-            - **macOS (Apple Silicon / ARM64):** `*.dmg`
-            - **Windows (x86_64):** `*.exe` (NSIS) and `*.msi`
+            - **macOS (Apple Silicon / ARM64):** `SLATE.0._0.2.0_aarch64.dmg`
+            - **Windows (x86_64):** `SLATE.0._0.2.0_x64-setup.exe` (recommended) or `SLATE.0._0.2.0_x64_en-US.msi`
             - **Android (ARM64 / `arm64-v8a`):** `SLATE0-android-arm64.apk`
+
+            ### First-Time Installation
+            These builds are currently unsigned/un-notarized, so your OS may display a warning on first launch:
+
+            - **macOS (Apple Silicon):** Open the `.dmg` and drag **SLATE(0)** into **Applications**. If macOS reports `"SLATE(0)" is damaged and can't be opened`, run this once in **Terminal** to clear the browser quarantine flag:
+              ```bash
+              xattr -dr com.apple.quarantine "/Applications/SLATE(0).app"
+              ```
+            - **Windows:** If SmartScreen appears, click **More info** → **Run anyway**.
+            - **Android:** Enable installing apps from your browser/files app when prompted, and choose **Install anyway** if Play Protect prompts for an unrecognized developer certificate.

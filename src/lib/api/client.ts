@@ -48,22 +48,217 @@ const memFolders: Folder[] = [
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
+  {
+    id: '01J00000000000000000000002',
+    parent_id: null,
+    name: 'Research',
+    icon: 'folder',
+    sort_order: 1,
+    note_count: 2,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
 ];
+
+const memWelcomeRich = JSON.stringify({
+  type: 'doc',
+  content: [
+    {
+      type: 'heading',
+      attrs: { level: 2, collapsed: false },
+      content: [{ type: 'text', text: 'Design Principles' }],
+    },
+    {
+      type: 'paragraph',
+      content: [
+        { type: 'text', text: 'Welcome to ' },
+        { type: 'text', marks: [{ type: 'bold' }], text: 'SLATE(0)' },
+        {
+          type: 'text',
+          text: ' — a local-first notes instrument inspired by Nothing industrial design. #welcome #slate0',
+        },
+      ],
+    },
+    {
+      type: 'heading',
+      attrs: { level: 2, collapsed: false },
+      content: [{ type: 'text', text: 'Checklist' }],
+    },
+    {
+      type: 'taskList',
+      content: [
+        {
+          type: 'taskItem',
+          attrs: { checked: true },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Local SQLite FTS5 + Argon2id/XChaCha20 Vault ready' }] }],
+        },
+        {
+          type: 'taskItem',
+          attrs: { checked: false },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Open Note Settings to switch between Rich, Markdown, and LaTeX' }] }],
+        },
+        {
+          type: 'taskItem',
+          attrs: { checked: false },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Try Sketching or Math Notes in the header' }] }],
+        },
+        {
+          type: 'taskItem',
+          attrs: { checked: false },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Configure sync inside Settings' }] }],
+        },
+      ],
+    },
+    {
+      type: 'heading',
+      attrs: { level: 2, collapsed: false },
+      content: [{ type: 'text', text: 'Document Modes' }],
+    },
+    {
+      type: 'table',
+      content: [
+        {
+          type: 'tableRow',
+          content: [
+            { type: 'tableHeader', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'MODE' }] }] },
+            { type: 'tableHeader', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'ENGINE' }] }] },
+            { type: 'tableHeader', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'BEST FOR' }] }] },
+          ],
+        },
+        {
+          type: 'tableRow',
+          content: [
+            { type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'RICH' }] }] },
+            { type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'TipTap' }] }] },
+            { type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Everyday notes, checklists, tables' }] }] },
+          ],
+        },
+        {
+          type: 'tableRow',
+          content: [
+            { type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'MARKDOWN' }] }] },
+            { type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'CodeMirror 6' }] }] },
+            { type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Docs, callouts, YAML, wiki links' }] }] },
+          ],
+        },
+      ],
+    },
+  ],
+});
+
+const memMarkdownSample = `---
+status: active
+version: 0.2.0
+---
+
+# Markdown Specification
+
+Write **GitHub Flavored Markdown** with inline math $E = mc^2$ and block formulas:
+
+$$
+\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}
+$$
+
+> [!NOTE]
+> Monochrome first. Active states invert. Red signals status.
+
+- [x] Source / Split / Preview views
+- [x] Callouts and wiki links
+
+Related: [[SLATE(0) Welcome]] #markdown
+`;
+
+const memLatexSample = `\\title{Wave Interference Notes}
+\\author{SLATE(0) Lab}
+\\date{2026-12-26}
+
+\\section{Superposition Principle}
+When two coherent waves overlap, the resultant displacement satisfies the linear wave equation. See Equation \\ref{eq:wave}. #latex
+
+\\begin{equation}\\label{eq:wave}
+\\frac{\\partial^2 u}{\\partial t^2} = c^2 \\nabla^2 u
+\\end{equation}
+
+\\begin{definition}
+Two sources are \\textbf{coherent} when they maintain a constant relative phase difference $\\Delta\\phi$.
+\\end{definition}
+
+Back to [[SLATE(0) Welcome]].
+`;
+
+function extractPlainFallback(docType: DocType, content: string): string {
+  if (docType !== 'rich') return content;
+  try {
+    const parsed = JSON.parse(content) as unknown;
+    const out: string[] = [];
+    const walk = (node: unknown) => {
+      if (!node || typeof node !== 'object') return;
+      const obj = node as { text?: unknown; content?: unknown[] };
+      if (typeof obj.text === 'string') out.push(obj.text);
+      if (Array.isArray(obj.content)) {
+        for (const child of obj.content) walk(child);
+        out.push(' ');
+      }
+    };
+    walk(parsed);
+    return out.join('').replace(/\s+/g, ' ').trim();
+  } catch {
+    return content;
+  }
+}
+
+function computeStatsFallback(docType: DocType, content: string) {
+  const plain = extractPlainFallback(docType, content).trim();
+  const words = plain ? plain.split(/\s+/).length : 0;
+  return {
+    preview_text: plain.slice(0, 120),
+    word_count: words,
+    char_count: plain.length,
+  };
+}
 
 const memNotes: NoteDetail[] = [
   {
     id: '01J00000000000000000000101',
     folder_id: '01J00000000000000000000001',
-    title: 'SLATE(0) Preview Mode',
-    doc_type: 'markdown',
-    content: '# SLATE(0)\n\nRunning browser preview fallback. Native builds use SQLite FTS5, Argon2id Vault, and yrs CRDT sync in Rust. #preview\n',
-    preview_text: 'SLATE(0) Running browser preview fallback.',
+    title: 'SLATE(0) Welcome',
+    doc_type: 'rich',
+    content: memWelcomeRich,
+    ...computeStatsFallback('rich', memWelcomeRich),
     paper_style: 'dot',
     is_pinned: true,
     is_locked: false,
-    word_count: 18,
-    char_count: 120,
-    tags: ['preview'],
+    tags: ['welcome', 'slate0'],
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    deleted_at: null,
+  },
+  {
+    id: '01J00000000000000000000102',
+    folder_id: '01J00000000000000000000002',
+    title: 'Markdown Spec',
+    doc_type: 'markdown',
+    content: memMarkdownSample,
+    ...computeStatsFallback('markdown', memMarkdownSample),
+    paper_style: 'grid',
+    is_pinned: false,
+    is_locked: false,
+    tags: ['markdown'],
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    deleted_at: null,
+  },
+  {
+    id: '01J00000000000000000000103',
+    folder_id: '01J00000000000000000000002',
+    title: 'Optics Lab Equations',
+    doc_type: 'latex',
+    content: memLatexSample,
+    ...computeStatsFallback('latex', memLatexSample),
+    paper_style: 'dot',
+    is_pinned: false,
+    is_locked: false,
+    tags: ['latex'],
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
     deleted_at: null,
@@ -211,7 +406,11 @@ export const api = {
     if (input.paper_style !== undefined) n.paper_style = input.paper_style;
     if (input.folder_id !== undefined) n.folder_id = input.folder_id;
     if (input.is_pinned !== undefined) n.is_pinned = input.is_pinned;
-    n.tags = extractTagsSimple(`${n.title}\n${n.content}`);
+    const stats = computeStatsFallback(n.doc_type, n.content);
+    n.preview_text = stats.preview_text;
+    n.word_count = stats.word_count;
+    n.char_count = stats.char_count;
+    n.tags = extractTagsSimple(`${n.title}\n${extractPlainFallback(n.doc_type, n.content)}`);
     n.updated_at = new Date().toISOString();
     return { ...n };
   },

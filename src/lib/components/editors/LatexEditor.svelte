@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { EditorState } from '@codemirror/state';
+  import { untrack } from 'svelte';
+  import { Compartment, EditorState } from '@codemirror/state';
   import { EditorView, keymap, lineNumbers } from '@codemirror/view';
   import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
   import 'katex/dist/katex.min.css';
@@ -16,13 +17,9 @@
 
   let viewMode = $state<'source' | 'split' | 'preview'>('split');
   let cmHost = $state<HTMLDivElement | null>(null);
-  let liveSource = $state('');
+  let liveSource = $state(untrack(() => initialContent));
   let viewInstance: EditorView | null = null;
-  let mountedNoteId = '';
-
-  $effect(() => {
-    liveSource = initialContent;
-  });
+  const editableCompartment = new Compartment();
 
   const SNIPPETS = [
     { label: '\\sec', text: '\\section{Title}\n' },
@@ -63,28 +60,25 @@
     },
   });
 
-  let rendered = $derived(renderLatexSafe(liveSource));
+  let rendered = $derived(viewMode === 'source' ? { html: '', outline: [] } : renderLatexSafe(liveSource));
 
   $effect(() => {
     const el = cmHost;
-    const currentId = noteId;
-    if (!el || viewMode === 'preview') return;
-    if (viewInstance && mountedNoteId === currentId) return;
-    if (viewInstance) {
-      viewInstance.destroy();
-      viewInstance = null;
-    }
+    void noteId;
+    const showSource = viewMode !== 'preview';
+    if (!el || !showSource) return;
 
-    mountedNoteId = currentId;
+    const initialDoc = untrack(() => liveSource);
+    const isEditable = untrack(() => !readonly);
     const state = EditorState.create({
-      doc: liveSource,
+      doc: initialDoc,
       extensions: [
         lineNumbers(),
         history(),
         keymap.of([...defaultKeymap, ...historyKeymap]),
         latexTheme,
         EditorView.lineWrapping,
-        EditorView.editable.of(!readonly),
+        editableCompartment.of(EditorView.editable.of(isEditable)),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             const val = update.state.doc.toString();
@@ -101,8 +95,16 @@
     return () => {
       view.destroy();
       viewInstance = null;
-      mountedNoteId = '';
     };
+  });
+
+  $effect(() => {
+    const isEditable = !readonly;
+    if (viewInstance) {
+      viewInstance.dispatch({
+        effects: editableCompartment.reconfigure(EditorView.editable.of(isEditable)),
+      });
+    }
   });
 
   function insertSnippet(snippet: string) {

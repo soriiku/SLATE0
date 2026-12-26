@@ -87,6 +87,7 @@ class AppStore {
   mobileDrawerOpen = $state(false);
   mobileShowEditor = $state(false);
   saveStatus = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  editorRevision = $state(0);
   toastMessage = $state<string | null>(null);
   initialized = $state(false);
 
@@ -320,7 +321,11 @@ class AppStore {
         this.activeNote.updated_at = updated.updated_at;
       }
       this.saveStatus = 'saved';
-      await Promise.all([this.refreshNotes(), this.refreshSidebar(), this.refreshInspectorAndAttachments(id)]);
+      const tasks: Promise<unknown>[] = [this.refreshNotes(), this.refreshSidebar()];
+      if (this.inspectorOpen) {
+        tasks.push(this.refreshInspectorAndAttachments(id));
+      }
+      await Promise.all(tasks);
     } catch {
       this.saveStatus = 'error';
       this.showToast('Auto-save failed');
@@ -496,6 +501,7 @@ class AppStore {
   async restoreSnapshot(snapshotId: string) {
     const restored = await api.restoreSnapshot(snapshotId);
     this.activeNote = restored;
+    this.editorRevision++;
     await Promise.all([this.refreshNotes(), this.refreshInspectorAndAttachments(restored.id)]);
     this.showToast('Version restored');
   }

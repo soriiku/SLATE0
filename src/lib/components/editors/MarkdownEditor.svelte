@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { EditorState } from '@codemirror/state';
+  import { untrack } from 'svelte';
+  import { Compartment, EditorState } from '@codemirror/state';
   import { EditorView, keymap, lineNumbers } from '@codemirror/view';
   import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
   import { markdown } from '@codemirror/lang-markdown';
@@ -19,13 +20,9 @@
 
   let viewMode = $state<'source' | 'split' | 'preview'>('split');
   let cmHost = $state<HTMLDivElement | null>(null);
-  let liveSource = $state('');
+  let liveSource = $state(untrack(() => initialContent));
   let viewInstance: EditorView | null = null;
-  let mountedNoteId = '';
-
-  $effect(() => {
-    liveSource = initialContent;
-  });
+  const editableCompartment = new Compartment();
 
   const slateHighlight = HighlightStyle.define([
     { tag: tags.heading, color: 'var(--fg-primary)', fontWeight: '600' },
@@ -69,21 +66,18 @@
     },
   });
 
-  let renderedHtml = $derived(renderMarkdownSafe(liveSource));
+  let renderedHtml = $derived(viewMode === 'source' ? '' : renderMarkdownSafe(liveSource));
 
   $effect(() => {
     const el = cmHost;
-    const currentId = noteId;
-    if (!el || viewMode === 'preview') return;
-    if (viewInstance && mountedNoteId === currentId) return;
-    if (viewInstance) {
-      viewInstance.destroy();
-      viewInstance = null;
-    }
+    void noteId;
+    const showSource = viewMode !== 'preview';
+    if (!el || !showSource) return;
 
-    mountedNoteId = currentId;
+    const initialDoc = untrack(() => liveSource);
+    const isEditable = untrack(() => !readonly);
     const state = EditorState.create({
-      doc: liveSource,
+      doc: initialDoc,
       extensions: [
         lineNumbers(),
         history(),
@@ -92,7 +86,7 @@
         syntaxHighlighting(slateHighlight),
         slateTheme,
         EditorView.lineWrapping,
-        EditorView.editable.of(!readonly),
+        editableCompartment.of(EditorView.editable.of(isEditable)),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             const val = update.state.doc.toString();
@@ -109,8 +103,16 @@
     return () => {
       view.destroy();
       viewInstance = null;
-      mountedNoteId = '';
     };
+  });
+
+  $effect(() => {
+    const isEditable = !readonly;
+    if (viewInstance) {
+      viewInstance.dispatch({
+        effects: editableCompartment.reconfigure(EditorView.editable.of(isEditable)),
+      });
+    }
   });
 </script>
 
