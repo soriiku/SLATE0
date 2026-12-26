@@ -76,6 +76,56 @@
     };
     window.addEventListener('beforeunload', onBeforeUnload);
 
+    const w = window as unknown as { __slateHandleBack?: () => boolean };
+    w.__slateHandleBack = () => {
+      if (store.pdfModalAttachment) {
+        store.pdfModalAttachment = null;
+        return true;
+      }
+      if (store.sketchModalOpen) {
+        store.sketchModalOpen = false;
+        return true;
+      }
+      if (store.vaultModalOpen) {
+        store.vaultModalOpen = false;
+        return true;
+      }
+      if (store.settingsOpen) {
+        store.settingsOpen = false;
+        return true;
+      }
+      if (store.commandOpen) {
+        store.commandOpen = false;
+        return true;
+      }
+      if (store.inspectorOpen) {
+        store.inspectorOpen = false;
+        return true;
+      }
+      if (store.mobileDrawerOpen) {
+        store.mobileDrawerOpen = false;
+        return true;
+      }
+      if (recorderOpen) {
+        recorderOpen = false;
+        return true;
+      }
+      if (store.mathOpen) {
+        store.mathOpen = false;
+        return true;
+      }
+      if (isMobile && store.mobileShowEditor) {
+        void store.flushPendingSave();
+        store.mobileShowEditor = false;
+        return true;
+      }
+      if (store.activeNav.kind !== 'all') {
+        void store.setNav({ kind: 'all' });
+        return true;
+      }
+      return false;
+    };
+
     void store.init();
 
     return () => {
@@ -83,6 +133,7 @@
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('pointerdown', onActivity);
       window.removeEventListener('beforeunload', onBeforeUnload);
+      delete w.__slateHandleBack;
     };
   });
 </script>
@@ -202,6 +253,9 @@
       {/if}
 
       {#if store.inspectorOpen && store.activeNote}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="inspector-backdrop" onclick={() => (store.inspectorOpen = false)}></div>
         <InspectorDrawer />
       {/if}
     {/if}
@@ -383,5 +437,45 @@
     letter-spacing: 0.05em;
     font-weight: 600;
     z-index: 80;
+  }
+
+  .inspector-backdrop {
+    display: none;
+  }
+
+  @media (max-width: 1120px) {
+    .inspector-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 44;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .app-shell {
+      padding: 0;
+      gap: 0;
+    }
+    .editor-pane {
+      border-radius: 0;
+      border: none !important;
+      box-shadow: none;
+    }
+    .mobile-pill-wrap {
+      bottom: 14px;
+    }
+    .drawer-backdrop > div {
+      height: 100%;
+    }
+    .toast {
+      bottom: 84px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
   }
 </style>

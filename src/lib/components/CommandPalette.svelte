@@ -91,7 +91,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 12vh 16px 16px;
+    padding: 10dvh 12px 16px;
     z-index: 60;
   }
 

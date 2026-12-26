@@ -2,7 +2,7 @@
   import { store } from '../state/app.svelte';
   import type { NoteSummary } from '../api/types';
   import { formatRelativeDate, isSameDay, docTypeBadge } from '../utils/format';
-  import { Search, Plus, List, LayoutGrid, Menu, Trash2, Lock, FilePlus2 } from '@lucide/svelte';
+  import { Search, Plus, List, LayoutGrid, Menu, Trash2, Lock, FilePlus2, Sun, Moon, Settings } from '@lucide/svelte';
 
   interface Props {
     isMobile?: boolean;
@@ -76,10 +76,10 @@
         {#if isMobile}
           <button
             type="button"
-            class="icon-btn"
+            class="icon-btn mobile-menu-btn"
             aria-label="Open folders"
             onclick={() => (store.mobileDrawerOpen = true)}
-          ><Menu size={18} /></button>
+          ><Menu size={20} /></button>
         {/if}
         <h1 class="pane-title font-dot">{headerTitle}</h1>
         <span class="count-pill font-mono">{store.notes.length}</span>
@@ -100,7 +100,25 @@
             onclick={() => setViewMode('grid')}
           ><LayoutGrid size={14} /></button>
         </div>
-        {#if !isMobile && store.activeNav.kind !== 'trash'}
+        {#if isMobile}
+          <button
+            type="button"
+            class="icon-btn mobile-top-btn"
+            aria-label="Toggle dark/light mode"
+            onclick={() => void store.setSetting('mode', store.settings.mode === 'dark' ? 'light' : 'dark')}
+          >
+            {#if store.settings.mode === 'dark'}<Sun size={17} />{:else}<Moon size={17} />{/if}
+          </button>
+          <button
+            type="button"
+            class="icon-btn mobile-top-btn"
+            aria-label="Settings and themes"
+            onclick={() => {
+              store.settingsTab = 'themes';
+              store.settingsOpen = true;
+            }}
+          ><Settings size={17} /></button>
+        {:else if store.activeNav.kind !== 'trash'}
           <div class="tpl-wrap">
             <button
               type="button"
@@ -250,8 +268,24 @@
 
   .note-list-pane.mobile {
     width: 100%;
+    max-width: 100%;
     border-right: none;
+    border-left: none;
+    border-top: none;
+    border-bottom: none;
     border-radius: 0;
+  }
+
+  .mobile-menu-btn {
+    width: 38px;
+    height: 38px;
+    margin-left: -4px;
+    color: var(--fg-primary);
+  }
+
+  .mobile-top-btn {
+    width: 36px;
+    height: 36px;
   }
 
   .list-header {
@@ -260,6 +294,18 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+
+  .note-list-pane.mobile .list-header {
+    padding: 10px 12px 10px;
+  }
+
+  .note-list-pane.mobile .search-input {
+    font-size: 15px;
+  }
+
+  .note-list-pane.mobile .list-row {
+    padding: 13px 14px;
   }
 
   .title-row {
@@ -419,6 +465,7 @@
   .list-scroll {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding-bottom: 96px;
   }
 
@@ -431,6 +478,8 @@
 
   .list-row {
     width: 100%;
+    min-width: 0;
+    overflow: hidden;
     text-align: left;
     padding: 11px 14px;
     border-bottom: 1px solid var(--border-hairline);
@@ -451,6 +500,8 @@
 
   .row-top,
   .row-bottom {
+    width: 100%;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -458,6 +509,7 @@
   }
 
   .row-title-wrap {
+    flex: 1;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -480,6 +532,8 @@
   }
 
   .row-preview {
+    flex: 1;
+    min-width: 0;
     font-size: 12px;
     color: var(--fg-secondary);
     overflow: hidden;

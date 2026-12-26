@@ -93,6 +93,7 @@ jobs:
       - name: Initialize & Build Android ARM64 APK
         run: |
           npx tauri android init --ci
+          node scripts/patch-android-project.mjs
           npx tauri android build --apk --target aarch64
       - name: Align & Sign Android APK
         env:

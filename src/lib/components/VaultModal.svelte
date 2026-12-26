@@ -116,6 +116,8 @@
   .modal {
     width: 100%;
     max-width: 400px;
+    max-height: 90dvh;
+    overflow-y: auto;
     padding: 18px 20px;
     border-radius: var(--radius-lg);
     background: var(--bg-surface-1);

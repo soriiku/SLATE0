@@ -15,7 +15,9 @@
 
   let { noteId, initialContent, readonly = false, onChange }: Props = $props();
 
-  let viewMode = $state<'source' | 'split' | 'preview'>('split');
+  let viewMode = $state<'source' | 'split' | 'preview'>(
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches ? 'source' : 'split',
+  );
   let cmHost = $state<HTMLDivElement | null>(null);
   let liveSource = $state(untrack(() => initialContent));
   let viewInstance: EditorView | null = null;
@@ -264,10 +266,16 @@
       border-bottom: 1px solid var(--border-hairline);
     }
     .mode-subbar {
-      padding: 6px 16px 10px;
+      padding: 6px 12px 10px;
+    }
+    .seg-btn {
+      padding: 5px 10px;
+    }
+    .snip-btn {
+      padding: 4px 9px;
     }
     .preview-pane {
-      padding: 14px 18px 80px;
+      padding: 14px 16px 80px;
     }
   }
 </style>

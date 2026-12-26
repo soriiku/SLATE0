@@ -102,18 +102,18 @@
 <header class="note-header">
   <input type="file" bind:this={fileInput} class="sr-only" onchange={onFileSelected} />
 
-  <div class="header-bar">
+  <div class={['header-bar', isMobile && 'mobile']}>
     <div class="bar-left">
       {#if isMobile}
         <button
           type="button"
-          class="icon-btn"
+          class="icon-btn back-btn"
           aria-label="Back to notes"
           onclick={() => {
             void store.flushPendingSave();
             store.mobileShowEditor = false;
           }}
-        ><ChevronLeft size={20} /></button>
+        ><ChevronLeft size={22} /></button>
       {/if}
       <span class="doc-pill font-mono">{note.doc_type.toUpperCase()}</span>
       <span class="status-text font-mono">
@@ -122,7 +122,7 @@
         {:else if store.saveStatus === 'error'}
           SAVE ERR
         {:else}
-          {note.word_count}W • {readingTimeLabel(note.word_count)}
+          {note.word_count}W{isMobile ? '' : ` • ${readingTimeLabel(note.word_count)}`}
         {/if}
       </span>
     </div>
@@ -136,66 +136,75 @@
           <Trash2 size={13} /> DELETE
         </button>
       {:else}
-        <button
-          type="button"
-          class={['icon-btn', store.mathOpen && 'active']}
-          title="Math Notes evaluator"
-          onclick={() => (store.mathOpen = !store.mathOpen)}
-        ><Sigma size={15} /></button>
+        {#if !isMobile}
+          <button
+            type="button"
+            class={['icon-btn', store.mathOpen && 'active']}
+            title="Math Notes evaluator"
+            onclick={() => (store.mathOpen = !store.mathOpen)}
+          ><Sigma size={15} /></button>
+        {/if}
 
         <button
           type="button"
-          class="icon-btn"
+          class={['icon-btn', isMobile && 'mobile-icon']}
           title="Vector Sketch canvas"
           onclick={() => {
             store.editingSketchId = null;
             store.sketchModalOpen = true;
           }}
-        ><PenTool size={15} /></button>
+        ><PenTool size={isMobile ? 17 : 15} /></button>
 
-        <button type="button" class="icon-btn" title="Record voice memo" onclick={onToggleRecorder}>
-          <Mic size={15} />
-        </button>
+        {#if !isMobile}
+          <button type="button" class="icon-btn" title="Record voice memo" onclick={onToggleRecorder}>
+            <Mic size={15} />
+          </button>
 
-        <button type="button" class="icon-btn" title="Attach image, PDF, audio, or file" onclick={() => fileInput?.click()}>
-          <Paperclip size={15} />
-        </button>
+          <button type="button" class="icon-btn" title="Attach image, PDF, audio, or file" onclick={() => fileInput?.click()}>
+            <Paperclip size={15} />
+          </button>
+
+          <button
+            type="button"
+            class={['icon-btn', note.is_locked && 'pinned']}
+            title={note.is_locked ? 'Decrypt & unlock note' : 'Lock note in Vault'}
+            onclick={() => store.toggleLockCurrentNote()}
+          >
+            {#if note.is_locked}<Lock size={15} />{:else}<Unlock size={15} />{/if}
+          </button>
+        {/if}
 
         <button
           type="button"
-          class={['icon-btn', note.is_locked && 'pinned']}
-          title={note.is_locked ? 'Decrypt & unlock note' : 'Lock note in Vault'}
-          onclick={() => store.toggleLockCurrentNote()}
-        >
-          {#if note.is_locked}<Lock size={15} />{:else}<Unlock size={15} />{/if}
-        </button>
-
-        <button
-          type="button"
-          class={['icon-btn', note.is_pinned && 'pinned']}
+          class={['icon-btn', isMobile && 'mobile-icon', note.is_pinned && 'pinned']}
           aria-label={note.is_pinned ? 'Unpin note' : 'Pin note'}
           title={note.is_pinned ? 'Unpin' : 'Pin'}
           onclick={() => store.togglePin(note.id)}
-        ><Pin size={15} /></button>
+        ><Pin size={isMobile ? 17 : 15} /></button>
 
-        <button
-          type="button"
-          class={['icon-btn', store.inspectorOpen && 'active']}
-          aria-label="Toggle inspector"
-          title="Backlinks, Outline & History"
-          onclick={() => (store.inspectorOpen = !store.inspectorOpen)}
-        ><PanelRight size={16} /></button>
+        {#if !isMobile}
+          <button
+            type="button"
+            class={['icon-btn', store.inspectorOpen && 'active']}
+            aria-label="Toggle inspector"
+            title="Backlinks, Outline & History"
+            onclick={() => (store.inspectorOpen = !store.inspectorOpen)}
+          ><PanelRight size={16} /></button>
+        {/if}
 
         <div class="settings-wrap">
           <button
             type="button"
-            class={['icon-btn', menuOpen && 'active']}
+            class={['icon-btn', isMobile && 'mobile-icon', menuOpen && 'active']}
             aria-label="Note settings"
             title="Note settings & document mode"
             onclick={() => (menuOpen = !menuOpen)}
-          ><MoreHorizontal size={18} /></button>
+          ><MoreHorizontal size={isMobile ? 20 : 18} /></button>
 
           {#if menuOpen}
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div class="menu-backdrop" onclick={() => (menuOpen = false)}></div>
             <div class="settings-popover" role="dialog" aria-label="Note settings">
               <div class="pop-label font-mono">DOCUMENT TYPE</div>
               <div class="pop-seg">
@@ -229,6 +238,61 @@
                   <option value={f.id}>{f.name}</option>
                 {/each}
               </select>
+
+              {#if isMobile}
+                <div class="pop-divider"></div>
+                <div class="pop-label font-mono">TOOLS</div>
+                <button
+                  type="button"
+                  class="pop-row"
+                  onclick={() => {
+                    menuOpen = false;
+                    store.mathOpen = !store.mathOpen;
+                  }}
+                >
+                  <Sigma size={14} /><span>Math Notes scratchpad</span>
+                </button>
+                <button
+                  type="button"
+                  class="pop-row"
+                  onclick={() => {
+                    menuOpen = false;
+                    onToggleRecorder();
+                  }}
+                >
+                  <Mic size={14} /><span>Voice memo recorder</span>
+                </button>
+                <button
+                  type="button"
+                  class="pop-row"
+                  onclick={() => {
+                    menuOpen = false;
+                    fileInput?.click();
+                  }}
+                >
+                  <Paperclip size={14} /><span>Attach image, PDF, or file</span>
+                </button>
+                <button
+                  type="button"
+                  class="pop-row"
+                  onclick={() => {
+                    menuOpen = false;
+                    void store.toggleLockCurrentNote();
+                  }}
+                >
+                  {#if note.is_locked}<Lock size={14} /><span>Unlock note</span>{:else}<Unlock size={14} /><span>Lock note in Vault</span>{/if}
+                </button>
+                <button
+                  type="button"
+                  class="pop-row"
+                  onclick={() => {
+                    menuOpen = false;
+                    store.inspectorOpen = !store.inspectorOpen;
+                  }}
+                >
+                  <PanelRight size={14} /><span>Links, Outline & History</span>
+                </button>
+              {/if}
 
               <div class="pop-divider"></div>
 
@@ -376,11 +440,37 @@
     position: relative;
   }
 
+  .header-bar.mobile {
+    flex-wrap: nowrap;
+    min-height: 40px;
+  }
+
+  .back-btn {
+    width: 40px;
+    height: 40px;
+    margin-left: -6px;
+    color: var(--fg-primary);
+  }
+
+  .mobile-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: transparent;
+  }
+
   .settings-popover {
     position: absolute;
     right: 0;
-    top: 36px;
-    width: 268px;
+    top: 40px;
+    width: min(280px, calc(100vw - 24px));
+    max-height: 75dvh;
+    overflow-y: auto;
     padding: 12px;
     border-radius: var(--radius-md);
     background: var(--bg-surface-1);
@@ -462,7 +552,7 @@
   }
 
   .title-area.mobile {
-    padding: 8px 0 2px;
+    padding: 6px 4px 2px;
   }
 
   .title-input {
@@ -475,6 +565,15 @@
     color: var(--fg-primary);
     outline: none;
     padding: 0;
+  }
+
+  @media (max-width: 899px) {
+    .note-header {
+      padding: 8px 12px 4px;
+    }
+    .title-input {
+      font-size: 22px;
+    }
   }
 
   .title-input::placeholder {

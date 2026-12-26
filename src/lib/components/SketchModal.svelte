@@ -319,6 +319,20 @@
     border-radius: var(--radius-pill);
     background: var(--bg-surface-1);
     border: 1px solid var(--border-strong);
+    overflow-x: auto;
+    max-width: calc(100% - 16px);
+  }
+
+  @media (max-width: 600px) {
+    .sketch-shell {
+      height: 90dvh;
+    }
+    .hint {
+      display: none;
+    }
+    .sketch-head {
+      padding: 10px 12px;
+    }
   }
 
   .t-btn {

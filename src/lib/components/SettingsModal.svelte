@@ -120,7 +120,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="overlay" onclick={() => (store.settingsOpen = false)}>
-    <div class="modal chassis-frame" role="dialog" aria-label="Settings and themes" tabindex="-1" onclick={(e) => e.stopPropagation()}>
+    <div class="modal" role="dialog" aria-label="Settings and themes" tabindex="-1" onclick={(e) => e.stopPropagation()}>
       <div class="modal-head">
         <span class="font-dot title">SETTINGS</span>
         <button type="button" class="close-btn" aria-label="Close" onclick={() => (store.settingsOpen = false)}>
@@ -619,6 +619,24 @@
     border: 1px solid var(--border-strong);
     background: var(--bg-canvas);
     color: var(--fg-primary);
+  }
+
+  @media (max-width: 600px) {
+    .overlay {
+      padding: 10px;
+    }
+    .modal {
+      max-height: 90dvh;
+    }
+    .modal-head {
+      padding: 12px 14px;
+    }
+    .tab-bar {
+      padding: 8px 14px;
+    }
+    .modal-body {
+      padding: 14px 14px 20px;
+    }
   }
 
   @media (max-width: 520px) {

@@ -299,13 +299,13 @@
       type="button"
       class="customize-btn font-mono"
       onclick={() => {
-        store.settingsTab = 'sidebar';
+        store.settingsTab = mobileOverlay ? 'themes' : 'sidebar';
         store.settingsOpen = true;
         store.mobileDrawerOpen = false;
       }}
     >
       <Settings size={12} />
-      <span>CUSTOMIZE SIDEBAR</span>
+      <span>{mobileOverlay ? 'SETTINGS & THEMES' : 'CUSTOMIZE SIDEBAR'}</span>
     </button>
   </div>
 </aside>
@@ -331,9 +331,15 @@
   }
 
   .sidebar.mobile-overlay {
-    width: 272px;
-    max-width: 85vw;
+    width: min(290px, 82vw);
+    height: 100%;
     border-radius: 0;
+    border: none;
+    border-right: 1px solid var(--border-hairline);
+  }
+
+  .sidebar.mobile-overlay .nav-item {
+    min-height: 40px;
   }
 
   .sidebar-top {

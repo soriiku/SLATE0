@@ -355,9 +355,14 @@
     border-radius: var(--radius-pill);
     background: var(--bg-surface-1);
     border: 1px solid var(--border-hairline);
-    box-shadow: inset 0 1px 0 var(--bevel-highlight);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 var(--bevel-highlight);
     overflow-x: auto;
+    scrollbar-width: none;
     max-width: 100%;
+  }
+
+  .pill-toolbar::-webkit-scrollbar {
+    display: none;
   }
 
   .tb-btn {
@@ -422,10 +427,18 @@
 
   @media (max-width: 899px) {
     .rich-scroll {
-      padding: 4px 20px 96px;
+      padding: 4px 16px 76px;
     }
     .task-telemetry {
-      padding: 0 20px 8px;
+      padding: 0 16px 8px;
+    }
+    .pill-toolbar-anchor {
+      bottom: 10px;
+      padding: 0 8px;
+    }
+    .tb-btn {
+      width: 34px;
+      height: 32px;
     }
   }
 </style>

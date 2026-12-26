@@ -105,6 +105,20 @@ class AppStore {
     root.dataset.mode = this.settings.mode;
     root.dataset.hardware = this.settings.hardware;
     root.dataset.monoHighlights = this.settings.mono_highlights;
+
+    const barColors: Record<string, { dark: string; light: string }> = {
+      'oled-pure': { dark: '#000000', light: '#ffffff' },
+      'chassis-3a': { dark: '#050505', light: '#e9eaec' },
+      'recorder-x': { dark: '#080808', light: '#ecebe6' },
+      'eink-paper': { dark: '#141413', light: '#f4f1ea' },
+    };
+    const isDark = this.settings.mode === 'dark';
+    const pair = barColors[this.settings.theme] ?? barColors['oled-pure'];
+    const bgHex = isDark ? pair.dark : pair.light;
+    const bridge = (window as unknown as {
+      SlateAndroid?: { setSystemBarTheme?: (dark: boolean, bg: string) => void };
+    }).SlateAndroid;
+    bridge?.setSystemBarTheme?.(isDark, bgHex);
   }
 
   showToast(msg: string) {
